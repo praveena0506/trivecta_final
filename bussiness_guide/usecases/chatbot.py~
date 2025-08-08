@@ -1,0 +1,119 @@
+import os
+import re
+import streamlit as st
+import requests
+import asyncio
+from bs4 import BeautifulSoup
+from langdetect import detect
+from langchain.text_splitter import CharacterTextSplitter
+from langchain_community.vectorstores import FAISS
+from langchain_community.embeddings import HuggingFaceEmbeddings
+
+# === Groq Config ===
+GROQ_API_KEY = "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"
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+MODEL_NAME = "llama3-8b-8192"
+
+PAGES = [
+    "https://trivectadigital.com/",
+    "https://trivectadigital.com/about-us/",
+    "https://trivectadigital.com/services/",
+    "https://trivectadigital.com/contact-us/"
+]
+
+# === Asyncio Loop Fix ===
+try:
+    asyncio.get_running_loop()
+except RuntimeError:
+    asyncio.set_event_loop(asyncio.new_event_loop())
+
+@st.cache_data
+def scrape_trivecta():
+    content = ""
+    for url in PAGES:
+        try:
+            res = requests.get(url)
+            soup = BeautifulSoup(res.text, 'html.parser')
+            for tag in soup.find_all(['p', 'h1', 'h2', 'h3', 'li']):
+                text = tag.get_text(strip=True)
+                if text:
+                    content += text + "\n"
+        except Exception as e:
+            st.warning(f"❌ Failed to fetch {url}: {e}")
+    return content.strip()
+
+def split_text(text):
+    splitter = CharacterTextSplitter(separator=". ", chunk_size=500, chunk_overlap=50)
+    return splitter.split_text(text)
+
+@st.cache_resource
+def create_or_load_vectorstore(text_chunks, path="vector_store"):
+    embedding_model = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+
+    if os.path.exists(path):
+        try:
+            return FAISS.load_local(path, embedding_model, allow_dangerous_deserialization=True)
+        except Exception as e:
+            st.warning(f"⚠️ Error loading vectorstore: {e}. Creating a new one.")
+
+    vectorstore = FAISS.from_texts(text_chunks, embedding_model)
+    vectorstore.save_local(path)
+    return vectorstore
+
+def detect_language(text):
+    try:
+        return detect(text)
+    except:
+        return "en"
+
+def call_groq_llama3(prompt):
+    headers = {
+        "Authorization": f"Bearer {GROQ_API_KEY}",
+        "Content-Type": "application/json"
+    }
+    data = {
+        "model": MODEL_NAME,
+        "messages": [
+            {"role": "user", "content": prompt}
+        ],
+        "temperature": 0.4,
+        "max_tokens": 512
+    }
+
+    response = requests.post(GROQ_API_URL, headers=headers, json=data)
+    response.raise_for_status()
+    return response.json()["choices"][0]["message"]["content"].strip()
+
+def generate_answer(query, context):
+    lang = detect_language(query)
+    prompt = (
+        f"You are a multilingual assistant.\n"
+        f"Context:\n{context}\n\n"
+        f"Question (in {lang}): {query}\n\n"
+        f"Answer the question using only the information in the context. "
+        f"Your response must be in the same language as the question."
+    )
+    return call_groq_llama3(prompt)
+
+@st.cache_resource
+def setup_vectorstore():
+    st.info("⏳ Preparing knowledge base from website...")
+    content = scrape_trivecta()
+    chunks = split_text(content)
+    return create_or_load_vectorstore(chunks)
+
+def company_chatbot_ui():
+    st.header("🤖 BIZVECTA Chatbot Assistant")
+    st.markdown("Ask any question about **Trivecta Digital**. The assistant will answer based on their website.")
+
+    vectorstore = setup_vectorstore()
+
+    query = st.text_input("💬 Ask your question here (supports multiple languages):")
+
+    if query:
+        with st.spinner("🔍 Searching and thinking..."):
+            docs = vectorstore.similarity_search(query, k=3)
+            context = "\n".join([doc.page_content for doc in docs])
+            answer = generate_answer(query, context)
+            st.success("✅ Answer generated:")
+            st.markdown(answer)

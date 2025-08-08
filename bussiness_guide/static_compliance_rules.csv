@@ -1,0 +1,15 @@
+business_type,size,sector,ownership,location,compliance
+Manufacturing,Micro,Food,Proprietor,Tamil Nadu,FSSAI Basic Registration is mandatory; Shop & Establishment registration; Pollution Control Board consent for manufacturing unit.
+Manufacturing,Small,Pharma,LLP,Maharashtra,Drug License from State FDA; GMP Compliance; Environmental clearance for chemical disposal; MSME Udyam Registration.
+Service,Micro,IT,Partnership,Delhi,Shop & Establishment registration; GST Registration if turnover > ₹20L; Data Protection practices under IT Act.
+Trade,Medium,Retail,Pvt Ltd,Karnataka,GST Registration mandatory; Trade License from local municipality; Maintenance of Books under Companies Act.
+Manufacturing,Medium,Pharma,Pvt Ltd,Tamil Nadu,"Factory License; Biomedical Waste Management compliance; Labor law registers (Form 7, Form 11); Income Tax Act compliance."
+Service,Small,Finance,LLP,Delhi,Registration under RBI NBFC norms if accepting deposits; PAN & TAN registration; Book of Accounts under Companies Act; Annual ROC filing.
+Service,Micro,IT,Proprietor,Maharashtra,GST optional (< ₹20L turnover); Udyam Registration recommended; Adherence to IT Act for data protection.
+Trade,Micro,Food,Partnership,Karnataka,FSSAI Basic License; GST if turnover > ₹40L; Trade License; Display consumer protection contact details.
+Manufacturing,Small,Retail,LLP,Tamil Nadu,Factory registration; Labor welfare fund contributions; GST mandatory; Shops & Establishment Act.
+Trade,Medium,Finance,Foreign,Delhi,Reserve Bank compliance for foreign ownership; GST; Transfer Pricing disclosure; FEMA compliance.
+Service,Small,Retail,Pvt Ltd,Maharashtra,GST; Local municipal trade license; ESI registration if >10 employees; PF registration if >20 employees.
+Manufacturing,Micro,Pharma,Proprietor,Delhi,Drug License; Pollution Board consent; Maintenance of Form 3 & 4 registers under Drugs & Cosmetics Act.
+Trade,Small,IT,LLP,Karnataka,IT Professional Tax; GST; Import-export license if dealing in software exports; Cybersecurity audit suggested.
+Service,Medium,Food,Pvt Ltd,Tamil Nadu,"FSSAI State License; Food Safety Training Certification; ESI, PF, and maternity benefits compliance; CSR if applicable."

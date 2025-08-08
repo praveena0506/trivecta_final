@@ -1,0 +1,13 @@
+streamlit
+requests
+python-docx
+fitz  # alias for PyMuPDF
+PyMuPDF
+reportlab
+langdetect
+beautifulsoup4
+llama-index
+pandas
+langchain
+sentence-transformers
+faiss-cpu
